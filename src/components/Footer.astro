@@ -1,0 +1,91 @@
+---
+/** Rodapé: endereço, contato, registro profissional e a linha legal. */
+import { Image } from "astro:assets";
+import { site } from "../content/site";
+import { linkWhatsapp } from "../lib/whatsapp";
+import monograma from "../assets/monograma-er-claro.png";
+
+const ano = new Date().getFullYear();
+const wa = linkWhatsapp(site.whatsapp, site.mensagemWhatsapp);
+const { rua, bairro, cidade, uf, cep } = site.endereco;
+---
+
+<footer class="rodape">
+  <div class="rodape__grade">
+    <div class="rodape__marca">
+      <Image src={monograma} alt="" width={56} height={61} class="rodape__mono" />
+      <div>
+        <p class="rodape__nome">{site.nome}</p>
+        <p>{site.profissao}{site.crn && ` · CRN-3 ${site.crn}`}</p>
+      </div>
+    </div>
+    <address>
+      {rua}<br />{bairro}, {cidade} - {uf}<br /><span class="numeros">CEP {cep}</span>
+    </address>
+    <ul>
+      {wa && <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>}
+      {site.telefone && <li><a href={`tel:+55${site.telefone.replace(/\D/g, "")}`} class="numeros">{site.telefone}</a></li>}
+      {site.instagram && <li><a href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener">Instagram</a></li>}
+      <li><a href="/privacidade">Privacidade</a></li>
+    </ul>
+  </div>
+  <p class="rodape__legal">© {ano} {site.nome}, {site.profissao.toLowerCase()} em {cidade}</p>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--color-floresta);
+    color: oklch(0.88 0.03 120);
+    padding: 4rem clamp(1.25rem, 4vw, 3rem) 2rem;
+  }
+  .rodape__grade {
+    max-width: 80rem;
+    margin-inline: auto;
+    display: grid;
+    gap: 2rem;
+  }
+  .rodape__marca {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .rodape__mono {
+    width: 3.5rem;
+    height: auto;
+  }
+  .rodape__nome {
+    font-family: var(--font-display);
+    color: var(--color-acao-tinta);
+    font-size: 1.5rem;
+  }
+  address {
+    font-style: normal;
+  }
+  .rodape ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+  }
+  .rodape a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-acao-tinta);
+  }
+  .rodape :focus-visible {
+    outline-color: var(--color-salvia-clara);
+  }
+  .rodape__legal {
+    max-width: 80rem;
+    margin: 3rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid oklch(0.45 0.05 140);
+    font-size: 0.875rem;
+  }
+  @media (min-width: 768px) {
+    .rodape__grade {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+  }
+</style>

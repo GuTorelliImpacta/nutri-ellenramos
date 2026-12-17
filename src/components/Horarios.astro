@@ -1,0 +1,148 @@
+---
+/**
+ * Tela 2: horários da semana (dia de hoje marcado no navegador), endereço linkado ao mapa,
+ * telefone e o mapa do Google incorporado.
+ */
+import MapEmbed from "./MapEmbed.astro";
+import { site } from "../content/site";
+import { home } from "../content/home";
+
+const SEMANA = [1, 2, 3, 4, 5, 6, 0];
+const NOMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const fmt = (t: string) => t.replace(/^0/, "").replace(":", "h").replace(/h00$/, "h");
+const { rua, bairro, cidade, uf, cep } = site.endereco;
+const consulta = encodeURIComponent(`${rua}, ${bairro}, ${cidade} - ${uf}, ${cep}`);
+---
+
+<section id="horarios" class="horarios" aria-labelledby="titulo-horarios">
+  <div class="horarios__texto">
+    <h2 id="titulo-horarios">{home.horarios.titulo}</h2>
+    <p class="horarios__lede">{home.horarios.texto}</p>
+
+    <table class="semana numeros">
+      <caption class="sr-only">Horários de atendimento</caption>
+      <tbody>
+        {
+          SEMANA.map((d) => {
+            const h = site.horarios.find((x) => x.dia === d);
+            return (
+              <tr data-dia={d}>
+                <th scope="row">{NOMES[d]}</th>
+                <td>{h ? `${fmt(h.abre)} às ${fmt(h.fecha)}` : "Fechado"}</td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+
+    <address class="endereco">
+      <a href={`https://www.google.com/maps/search/?api=1&query=${consulta}`} target="_blank" rel="noopener">
+        {rua.replace(/, \d+$/, "")}, <span class="nowrap">{rua.match(/\d+$/)?.[0]}</span><br />{bairro}, {cidade} · <span class="numeros nowrap">{cep}</span>
+      </a>
+    </address>
+    {
+      site.telefone && (
+        <p class="telefone">
+          Telefone e WhatsApp:{" "}
+          <a href={`tel:+55${site.telefone.replace(/\D/g, "")}`} class="numeros">
+            {site.telefone}
+          </a>
+        </p>
+      )
+    }
+  </div>
+  <div class="horarios__mapa">
+    <MapEmbed titulo={`Mapa do consultório de ${site.nome} no ${bairro}`} />
+  </div>
+</section>
+
+<style>
+  .horarios {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: clamp(4rem, 10vw, 7rem) clamp(1.25rem, 4vw, 3rem);
+    display: grid;
+    gap: 3rem;
+  }
+  h2 {
+    font-size: clamp(1.875rem, 3vw + 1rem, 3rem);
+  }
+  .horarios__lede {
+    margin-top: 1rem;
+    max-width: 34rem;
+    color: var(--color-tinta-suave);
+  }
+  .semana {
+    width: 100%;
+    max-width: 28rem;
+    margin-top: 2rem;
+    border-collapse: collapse;
+  }
+  .semana th,
+  .semana td {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-borda);
+    text-align: left;
+    font-weight: 400;
+  }
+  .semana td {
+    text-align: right;
+  }
+  .semana :global(tr.hoje) th,
+  .semana :global(tr.hoje) td {
+    font-weight: 600;
+    color: var(--color-acao);
+  }
+  .semana :global(tr.hoje) th::after {
+    content: " · hoje";
+    font-weight: 400;
+    color: var(--color-tinta-suave);
+  }
+  .endereco {
+    margin-top: 2rem;
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1vw + 1rem, 1.5rem);
+    line-height: 1.25;
+  }
+  .endereco a {
+    color: inherit;
+    text-decoration-color: var(--color-salvia);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .endereco a:hover {
+    text-decoration-color: currentColor;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .telefone {
+    margin-top: 1rem;
+  }
+  .telefone a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-acao);
+    font-weight: 600;
+  }
+  @media (min-width: 1024px) {
+    .horarios {
+      grid-template-columns: 1fr 1.1fr;
+      align-items: start;
+      gap: 5rem;
+    }
+    .horarios__mapa {
+      position: sticky;
+      top: calc(var(--altura-cabecalho) + 2rem);
+    }
+  }
+</style>
+
+<script>
+  import { agoraSP } from "../lib/horarios";
+  const { dia } = agoraSP();
+  document.querySelector(`.semana tr[data-dia="${dia}"]`)?.classList.add("hoje");
+</script>

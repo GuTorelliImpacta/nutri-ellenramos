@@ -1,0 +1,57 @@
+---
+/**
+ * Layout base de toda página.
+ * `papel` define o orçamento de CTAs (conversao | informacao | acao | legal) e se a barra
+ * fixa do celular existe. Fontes do cliente: importe { Font } de "astro:assets" e renderize
+ * <Font cssVariable="--font-display" preload /> no <head> depois de configurar astro.config.
+ */
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import Seo from "../components/Seo.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import MobileActionBar from "../components/MobileActionBar.astro";
+
+type Papel = "conversao" | "informacao" | "acao" | "legal";
+
+interface Props {
+  title: string;
+  description: string;
+  papel: Papel;
+  imagemOg?: string;
+  jsonLd?: object[]; // saída de lib/schema.ts (tipada com schema-dts)
+  menu?: { rotulo: string; href: string }[];
+  noindex?: boolean;
+}
+
+const MENU_PADRAO = [
+  { rotulo: "Horários", href: "/#horarios" },
+  { rotulo: "Primeira consulta", href: "/#consulta" },
+  { rotulo: "Quem atende", href: "/#ellen" },
+];
+const { title, description, papel, imagemOg, jsonLd, menu = MENU_PADRAO, noindex } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eef0e3" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-texto" preload />
+    <Seo title={title} description={description} imagem={imagemOg} jsonLd={jsonLd} noindex={noindex} />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <Header itens={menu} />
+    <main id="conteudo" data-page-role={papel}>
+      <slot />
+    </main>
+    <Footer />
+    {papel === "conversao" && <MobileActionBar />}
+  </body>
+</html>

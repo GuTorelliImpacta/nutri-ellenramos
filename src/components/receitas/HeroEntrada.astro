@@ -1,0 +1,132 @@
+---
+/**
+ * Receita 01: entrada do hero à prova de falha (nível 1, só CSS + 1 linha de JS).
+ * - O H1 sobe linha a linha de dentro de máscaras; sublinha e ações sobem com fade.
+ * - A imagem do hero é o LCP: nunca fica escondida, só assenta de escala 1.05 para 1.
+ * - Falha segura: se o JS não rodar, uma animação CSS revela tudo depois de 1,6 s.
+ * - prefers-reduced-motion: tudo já no estado final.
+ */
+interface Props {
+  linhas: string[];
+  sublinha: string;
+  acao: { rotulo: string; href: string };
+  acaoSecundaria?: { rotulo: string; href: string };
+}
+
+const { linhas, sublinha, acao, acaoSecundaria } = Astro.props;
+---
+
+<section class="hero-entrada">
+  <div class="hero-entrada__texto">
+    <h1 class="hero-entrada__titulo">
+      {
+        linhas.map((linha, i) => (
+          <>
+            <span class="hero-entrada__linha">
+              <span class="hero-entrada__linha-texto" style={`--i:${i}`}>
+                {linha}
+              </span>
+            </span>{" "}
+          </>
+        ))
+      }
+    </h1>
+    <p class="hero-entrada__sublinha" data-entrar style={`--i:${linhas.length}`}>{sublinha}</p>
+    <div class="hero-entrada__acoes" data-entrar style={`--i:${linhas.length + 1}`}>
+      <a href={acao.href} class="botao" data-cta="primary">{acao.rotulo}</a>
+      {acaoSecundaria && <a href={acaoSecundaria.href} class="botao botao--secundario">{acaoSecundaria.rotulo}</a>}
+    </div>
+  </div>
+  <div class="hero-entrada__midia">
+    <slot name="midia" />
+  </div>
+</section>
+
+<style>
+  .hero-entrada {
+    min-height: calc(100dvh - var(--altura-cabecalho));
+    display: grid;
+    align-items: center;
+    gap: 2.5rem;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 3rem clamp(1.25rem, 4vw, 3rem);
+  }
+  .hero-entrada__titulo {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+  }
+  .hero-entrada__linha {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .hero-entrada__linha-texto {
+    display: inline-block;
+  }
+  @media (min-width: 1024px) {
+    .hero-entrada__linha-texto {
+      white-space: nowrap;
+    }
+  }
+  .hero-entrada__sublinha {
+    margin-top: 1.5rem;
+    max-width: 38rem;
+    font-size: 1.125rem;
+    color: var(--color-tinta-suave);
+  }
+  .hero-entrada__acoes {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-entrada {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero-entrada:not(.is-in) .hero-entrada__linha-texto {
+      transform: translateY(110%);
+      animation: hero-entrada-falha-segura 0s 1.6s forwards;
+    }
+    :global(.js) .hero-entrada:not(.is-in) [data-entrar] {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: hero-entrada-falha-segura 0s 1.6s forwards;
+    }
+    :global(.js) .hero-entrada:not(.is-in) .hero-entrada__midia :global(.hero-foto img) {
+      transform: scale(1.05);
+    }
+    .hero-entrada.is-in .hero-entrada__linha-texto {
+      transition: transform 700ms var(--ease-saida) calc(var(--i) * 80ms);
+    }
+    .hero-entrada.is-in [data-entrar] {
+      transition:
+        opacity 520ms var(--ease-saida) calc(var(--i) * 60ms + 200ms),
+        transform 520ms var(--ease-saida) calc(var(--i) * 60ms + 200ms);
+    }
+    .hero-entrada.is-in .hero-entrada__midia :global(.hero-foto img) {
+      transition: transform 1.1s var(--ease-saida);
+    }
+  }
+
+  @keyframes hero-entrada-falha-segura {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const heroes = document.querySelectorAll<HTMLElement>(".hero-entrada");
+  const entrar = () => heroes.forEach((h) => h.classList.add("is-in"));
+  requestAnimationFrame(() => requestAnimationFrame(entrar));
+  setTimeout(entrar, 1500);
+</script>

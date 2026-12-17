@@ -1,0 +1,41 @@
+---
+/**
+ * Home (papel: conversao). Plano em telas em docs/spec/ellen-ramos.md §8:
+ * hero → horários e endereço → primeira consulta (assinatura) → quem atende → agendar.
+ */
+import Base from "../layouts/Base.astro";
+import HeroEntrada from "../components/receitas/HeroEntrada.astro";
+import FotoEtiqueta from "../components/FotoEtiqueta.astro";
+import Horarios from "../components/Horarios.astro";
+import Consulta from "../components/Consulta.astro";
+import Ellen from "../components/Ellen.astro";
+import Agendamento from "../components/receitas/Agendamento.astro";
+import { site } from "../content/site";
+import { home } from "../content/home";
+import { schemaNegocio } from "../lib/schema";
+---
+
+<Base title={home.title} description={home.description} papel="conversao" jsonLd={[schemaNegocio(Astro.site)]}>
+  <HeroEntrada
+    linhas={home.hero.linhas}
+    sublinha={home.hero.sublinha}
+    acao={site.acaoPrincipal}
+    acaoSecundaria={home.hero.acaoSecundaria}
+  >
+    <FotoEtiqueta slot="midia" alt={home.hero.fotoAlt} />
+  </HeroEntrada>
+
+  <Horarios />
+  <Consulta />
+  <Ellen />
+
+  <div class="agendar-fundo">
+    <Agendamento titulo={home.agendar.titulo} servicos={[{ nome: home.agendar.servico, duracao: 60 }]} />
+  </div>
+</Base>
+
+<style>
+  .agendar-fundo {
+    background: var(--color-superficie);
+  }
+</style>

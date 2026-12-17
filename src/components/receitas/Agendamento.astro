@@ -1,0 +1,356 @@
+---
+/**
+ * Receita 20: agendamento guiado em etapas até o WhatsApp (nível 1, JS leve).
+ * Serviço → dia → horário → nome e observação → resumo → abre o WhatsApp com a mensagem.
+ * Dias e horários são calculados no navegador (fuso de São Paulo) a partir dos horários
+ * confirmados na spec. Nada é enviado nem guardado pelo site.
+ * Sem JS: lista de serviços com valores e link direto para o WhatsApp.
+ */
+import type { Horario } from "../../content/site";
+import { site } from "../../content/site";
+import { linkWhatsapp } from "../../lib/whatsapp";
+
+interface Servico {
+  nome: string;
+  valor?: string; // "R$ 120" ou "valor a combinar"; só da spec
+  duracao?: number; // minutos
+}
+
+interface Props {
+  titulo: string;
+  servicos: Servico[];
+  horarios?: Horario[];
+  whatsapp?: string;
+  diasAFrente?: number;
+  intervalo?: number; // minutos entre horários oferecidos
+  rotuloAcao?: string;
+}
+
+const {
+  titulo,
+  servicos,
+  horarios = site.horarios,
+  whatsapp = site.whatsapp,
+  diasAFrente = 7,
+  intervalo = 60,
+  rotuloAcao = site.acaoPrincipal.rotulo,
+} = Astro.props;
+
+const config = JSON.stringify({ horarios, whatsapp, diasAFrente, intervalo, nome: site.nome });
+const linkSimples = linkWhatsapp(whatsapp, site.mensagemWhatsapp);
+---
+
+<section id="agendar" class:list={["agenda", { "agenda--sem-dados": !whatsapp || !horarios.length }]} data-config={config} aria-labelledby="titulo-agendar">
+  <h2 class="agenda__titulo" id="titulo-agendar">{titulo}</h2>
+  <p class="agenda__lede">Escolha o dia e o horário que preferir. A Ellen confirma pelo WhatsApp.</p>
+
+  <div class="agenda__sem-js">
+    <ul>
+      {servicos.map((s) => <li><span>{s.nome}</span>{s.valor && <span class="numeros">{s.valor}</span>}</li>)}
+    </ul>
+    {linkSimples && <a class="botao" href={linkSimples} target="_blank" rel="noopener">{rotuloAcao} pelo WhatsApp</a>}
+  </div>
+
+  <form class="agenda__form" novalidate hidden>
+    <fieldset>
+      <legend>Atendimento</legend>
+      <div class="agenda__opcoes agenda__opcoes--lista">
+        {
+          servicos.map((s, i) => (
+            <label class="agenda__opcao">
+              <input type="radio" name="servico" value={s.nome} data-valor={s.valor ?? ""} data-duracao={s.duracao ?? 60} checked={i === 0} />
+              <span>{s.nome}</span>
+              {s.valor && <span class="numeros agenda__valor">{s.valor}</span>}
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dia</legend>
+      <div class="agenda__opcoes" data-dias></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Horário</legend>
+      <p class="agenda__dica" data-dica-horario>Escolha o dia primeiro.</p>
+      <div class="agenda__opcoes" data-horarios></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Seus dados</legend>
+      <label class="agenda__campo">
+        <span>Seu nome</span>
+        <input name="nome" autocomplete="given-name" required />
+      </label>
+      <label class="agenda__campo">
+        <span>Motivo da consulta (opcional)</span>
+        <textarea name="obs" rows="2"></textarea>
+      </label>
+    </fieldset>
+
+    <dl class="agenda__resumo" aria-live="polite">
+      <div><dt>Atendimento</dt><dd data-r="servico">—</dd></div>
+      <div><dt>Dia</dt><dd data-r="dia">—</dd></div>
+      <div><dt>Horário</dt><dd data-r="horario" class="numeros">—</dd></div>
+    </dl>
+
+    <button type="submit" class="botao" data-cta="primary">{rotuloAcao}</button>
+    <!-- o erro fica abaixo do botão: se ele some no blur de um campo, o botão não se desloca sob o dedo -->
+    <p class="agenda__erro" role="alert" hidden></p>
+    <p class="agenda__nota">Nada é enviado pelo site: a mensagem abre no seu WhatsApp e o horário é confirmado na conversa.</p>
+  </form>
+</section>
+
+<style>
+  .agenda {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 4vw, 3rem);
+  }
+  .agenda__titulo {
+    font-size: clamp(1.875rem, 3vw + 1rem, 3rem);
+  }
+  .agenda__lede {
+    margin-top: -0.75rem;
+    color: var(--color-tinta-suave);
+  }
+  .agenda__resumo {
+    background: var(--color-superficie);
+  }
+  .agenda__sem-js ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .agenda__sem-js li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--color-borda);
+    padding-bottom: 0.5rem;
+  }
+  :global(.js) .agenda:not(.agenda--sem-dados) .agenda__sem-js {
+    display: none;
+  }
+  .agenda__form {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .agenda__form fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .agenda__form legend {
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    color: var(--color-tinta-suave);
+    margin-bottom: 0.25rem;
+  }
+  .agenda__opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .agenda__opcoes--lista {
+    display: grid;
+  }
+  /* opções de dia e horário são criadas pelo script: estilo precisa ser :global no Astro */
+  .agenda :global(.agenda__opcao) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-borda);
+    border-radius: 999px;
+    background: var(--color-fundo);
+    cursor: pointer;
+  }
+  .agenda :global(.agenda__opcao:has(input:checked)) {
+    border-color: var(--color-acao);
+    box-shadow: inset 0 0 0 1px var(--color-acao);
+  }
+  .agenda :global(.agenda__opcao:has(input:focus-visible)) {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+  }
+  .agenda :global(.agenda__opcao input) {
+    position: absolute;
+    opacity: 0;
+  }
+  .agenda__valor {
+    margin-left: auto;
+    color: var(--color-tinta-suave);
+  }
+  .agenda__campo {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .agenda__campo input,
+  .agenda__campo textarea {
+    font: inherit;
+    padding: 0.75rem;
+    border: 1px solid var(--color-borda);
+    border-radius: 0.5rem;
+    background: var(--color-fundo);
+    color: inherit;
+  }
+  .agenda__resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--color-borda);
+    border-radius: 0.5rem;
+  }
+  .agenda__resumo dt {
+    font-size: 0.8125rem;
+    color: var(--color-tinta-suave);
+  }
+  .agenda__resumo dd {
+    margin: 0;
+  }
+  .agenda__erro {
+    color: var(--color-erro);
+    font-weight: 500;
+  }
+  .agenda__dica,
+  .agenda__nota {
+    font-size: 0.875rem;
+    color: var(--color-tinta-suave);
+  }
+  .agenda__form .botao {
+    justify-self: start;
+  }
+</style>
+
+<script>
+  import { agoraSP } from "../../lib/horarios";
+
+  type Horario = { dia: number; abre: string; fecha: string };
+  type Config = { horarios: Horario[]; whatsapp?: string; diasAFrente: number; intervalo: number; nome: string };
+  const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const min = (h: string) => {
+    const [a, b] = h.split(":").map(Number);
+    return (a ?? 0) * 60 + (b ?? 0);
+  };
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+  document.querySelectorAll<HTMLElement>(".agenda").forEach((secao) => {
+    const cfg: Config = JSON.parse(secao.dataset.config ?? "{}");
+    const form = secao.querySelector<HTMLFormElement>(".agenda__form");
+    if (!form || !cfg.whatsapp || !cfg.horarios?.length) {
+      secao.classList.add("agenda--sem-dados"); // sem dados confirmados, fica o fallback
+      return;
+    }
+    form.hidden = false;
+
+    const diasEl = form.querySelector<HTMLElement>("[data-dias]")!;
+    const horasEl = form.querySelector<HTMLElement>("[data-horarios]")!;
+    const dica = form.querySelector<HTMLElement>("[data-dica-horario]")!;
+    const erro = form.querySelector<HTMLElement>(".agenda__erro")!;
+    const r = (k: string) => form.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+    const opcao = (nome: string, valor: string, texto: string, extra = "") => {
+      const label = document.createElement("label");
+      label.className = "agenda__opcao";
+      const input = Object.assign(document.createElement("input"), { type: "radio", name: nome, value: valor });
+      if (extra) input.dataset.texto = extra;
+      label.append(input, Object.assign(document.createElement("span"), { textContent: texto }));
+      return label;
+    };
+
+    // Dias: próximos N dias com horário de atendimento, no fuso de São Paulo
+    const { dia: hoje, minutos: agora } = agoraSP();
+    const base = new Date();
+    for (let i = 0; i < cfg.diasAFrente; i++) {
+      const d = new Date(base.getTime() + i * 86400000);
+      const diaSemana = (hoje + i) % 7;
+      const turnos = cfg.horarios.filter((h) => h.dia === diaSemana);
+      if (!turnos.length) continue;
+      const fim = Math.max(...turnos.map((t) => min(t.fecha)));
+      if (i === 0 && agora > fim - 60) continue;
+      const dataTxt = d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
+      const rotulo = `${i === 0 ? "hoje" : SEMANA[diaSemana]} ${dataTxt}`;
+      diasEl.append(opcao("dia", `${i}|${diaSemana}`, rotulo, rotulo));
+    }
+    if (!diasEl.children.length) diasEl.textContent = "Sem dias livres nos próximos dias. Chame no WhatsApp.";
+
+    const duracaoAtual = () => Number(form.querySelector<HTMLInputElement>("input[name=servico]:checked")?.dataset.duracao ?? 60);
+
+    const montarHorarios = () => {
+      horasEl.replaceChildren();
+      const sel = form.querySelector<HTMLInputElement>("input[name=dia]:checked");
+      if (!sel) return;
+      dica.hidden = true;
+      const [offset, diaSemana] = sel.value.split("|").map(Number);
+      const dur = duracaoAtual();
+      cfg.horarios.filter((h) => h.dia === diaSemana).forEach((t) => {
+        for (let m = min(t.abre); m + dur <= min(t.fecha); m += cfg.intervalo) {
+          if (offset === 0 && m < agora + 30) continue;
+          horasEl.append(opcao("horario", hhmm(m), hhmm(m)));
+        }
+      });
+      if (!horasEl.children.length) horasEl.textContent = "Sem horários neste dia.";
+    };
+
+    const atualizar = () => {
+      const s = form.querySelector<HTMLInputElement>("input[name=servico]:checked");
+      const d = form.querySelector<HTMLInputElement>("input[name=dia]:checked");
+      const h = form.querySelector<HTMLInputElement>("input[name=horario]:checked");
+      r("servico").textContent = s?.value ?? "—";
+      r("dia").textContent = d?.dataset.texto ?? "—";
+      r("horario").textContent = h?.value ?? "—";
+    };
+
+    form.addEventListener("change", (e) => {
+      const alvo = e.target as HTMLInputElement;
+      if (alvo.name === "dia" || alvo.name === "servico") montarHorarios();
+      erro.hidden = true;
+      atualizar();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dados = new FormData(form);
+      const faltando =
+        !dados.get("dia") ? { campo: "input[name=dia]", msg: "Escolha o dia." } :
+        !dados.get("horario") ? { campo: "input[name=horario]", msg: "Escolha o horário." } :
+        !String(dados.get("nome") ?? "").trim() ? { campo: "input[name=nome]", msg: "Escreva seu nome para a mensagem." } : null;
+      if (faltando) {
+        erro.textContent = faltando.msg;
+        erro.hidden = false;
+        form.querySelector<HTMLElement>(faltando.campo)?.focus();
+        return;
+      }
+      const s = form.querySelector<HTMLInputElement>("input[name=servico]:checked");
+      const d = form.querySelector<HTMLInputElement>("input[name=dia]:checked");
+      const linhas = [
+        `Olá, ${cfg.nome.split(" ")[0]}! Vim pelo site e quero agendar:`,
+        `Atendimento: ${s?.value}`,
+        `Dia: ${d?.dataset.texto}`,
+        `Horário: ${dados.get("horario")}`,
+        `Nome: ${String(dados.get("nome")).trim()}`,
+      ];
+      const obs = String(dados.get("obs") ?? "").trim();
+      if (obs) linhas.push(`Motivo: ${obs}`);
+      const url = `https://wa.me/${cfg.whatsapp!.replace(/\D/g, "")}?text=${encodeURIComponent(linhas.join("\n"))}`;
+      window.open(url, "_blank", "noopener");
+    });
+
+    atualizar();
+  });
+</script>

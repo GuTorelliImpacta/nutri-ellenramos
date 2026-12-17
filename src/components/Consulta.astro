@@ -1,0 +1,136 @@
+---
+/**
+ * Assinatura da página: a faixa em degradê do logo (sálvia → floresta) com a frase que acende
+ * no ritmo do scroll, seguida da primeira consulta em passos e do que levar.
+ */
+import FraseAcende from "./receitas/FraseAcende.astro";
+import { home } from "../content/home";
+
+const c = home.consulta;
+---
+
+<section id="consulta" class="consulta" aria-labelledby="titulo-consulta">
+  <div class="consulta__faixa">
+    <FraseAcende texto={c.frase} />
+  </div>
+
+  <div class="consulta__corpo">
+    <div class="consulta__intro">
+      <h2 id="titulo-consulta">{c.titulo}</h2>
+      <p>{c.lede}</p>
+    </div>
+
+    <ol class="passos">
+      {
+        c.passos.map((p) => (
+          <li>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <aside class="levar" aria-labelledby="titulo-levar">
+      <h3 id="titulo-levar">{c.levar.titulo}</h3>
+      <ul>{c.levar.itens.map((i) => <li>{i}</li>)}</ul>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .consulta__faixa {
+    background: linear-gradient(100deg, oklch(0.52 0.055 138) 0%, oklch(0.4 0.058 141) 50%, oklch(0.28 0.06 143) 100%);
+    color: var(--color-acao-tinta);
+    padding: clamp(5rem, 14vw, 10rem) clamp(1.25rem, 4vw, 3rem);
+    display: grid;
+    justify-items: center;
+  }
+  .consulta__faixa :global(.frase-acende) {
+    max-width: 24ch;
+    text-shadow: 0 2px 18px oklch(0.25 0.05 143 / 0.35);
+  }
+  @media (max-width: 767px) {
+    .consulta__faixa {
+      background: linear-gradient(160deg, oklch(0.47 0.058 141) 0%, oklch(0.3 0.06 143) 70%);
+    }
+  }
+  .consulta__corpo {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 4vw, 3rem);
+    display: grid;
+    gap: 3rem;
+  }
+  h2 {
+    font-size: clamp(1.875rem, 3vw + 1rem, 3rem);
+  }
+  .consulta__intro p {
+    margin-top: 1rem;
+    max-width: 36rem;
+    color: var(--color-tinta-suave);
+  }
+  .passos {
+    list-style: none;
+    counter-reset: passo;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+  .passos li {
+    counter-increment: passo;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    column-gap: 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--color-borda);
+  }
+  .passos li::before {
+    content: counter(passo);
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-salvia);
+    font-family: var(--font-display);
+    color: var(--color-acao);
+  }
+  .passos h3 {
+    font-size: 1.375rem;
+  }
+  .passos p {
+    margin-top: 0.4rem;
+    color: var(--color-tinta-suave);
+    max-width: 38rem;
+  }
+  .levar {
+    align-self: start;
+    padding: 1.75rem;
+    background: var(--color-superficie);
+    border-radius: var(--radius-cartao);
+  }
+  .levar h3 {
+    font-size: 1.375rem;
+  }
+  .levar ul {
+    margin: 1rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .levar li::marker {
+    color: var(--color-acao);
+  }
+  @media (min-width: 1024px) {
+    .consulta__corpo {
+      grid-template-columns: 1fr 1.3fr;
+      column-gap: 5rem;
+    }
+    .consulta__intro {
+      grid-row: span 2;
+    }
+  }
+</style>

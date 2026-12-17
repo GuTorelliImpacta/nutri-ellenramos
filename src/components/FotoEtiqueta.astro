@@ -1,0 +1,126 @@
+---
+/**
+ * Foto do hero como folha de herbário: retrato em arco e uma etiqueta de espécime
+ * com nome, registro, bairro e o horário de hoje (calculado no fuso de São Paulo).
+ * Sem JS a etiqueta mostra a semana resumida; nada fica escondido.
+ */
+import { Picture } from "astro:assets";
+import foto from "../assets/ellen-ramos.jpg";
+import { site } from "../content/site";
+
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+const horarios = JSON.stringify(site.horarios);
+---
+
+<figure class="hero-foto">
+  <div class="hero-foto__arco">
+    <Picture
+      src={foto}
+      alt={alt}
+      formats={["avif", "webp"]}
+      widths={[400, 600, 789]}
+      sizes="(min-width: 1024px) 34vw, 88vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <figcaption class="etiqueta" data-etiqueta={horarios}>
+    <span class="etiqueta__nome">{site.nome}</span>
+    <span class="etiqueta__linha">{site.profissao}{site.crn && ` · CRN-3 ${site.crn}`}</span>
+    <span class="etiqueta__linha">{site.endereco.bairro} · Zona Norte · {site.cidade}</span>
+    <span class="etiqueta__hoje numeros" aria-live="polite" data-hoje>Seg, qua e qui 9h15–16h30 · ter 13h–16h30 · sáb 8h–13h30</span>
+  </figcaption>
+</figure>
+
+<style>
+  .hero-foto {
+    position: relative;
+    margin: 0;
+    max-width: 30rem;
+    justify-self: center;
+    width: 100%;
+  }
+  .hero-foto__arco {
+    overflow: hidden;
+    border-radius: var(--radius-arco);
+    aspect-ratio: 789 / 1100;
+    background: linear-gradient(90deg, var(--color-salvia-clara), var(--color-floresta));
+  }
+  .hero-foto__arco :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .etiqueta {
+    position: absolute;
+    left: -1rem;
+    bottom: 1.5rem;
+    display: grid;
+    gap: 0.15rem;
+    max-width: 17rem;
+    padding: 0.9rem 1.1rem 1rem;
+    background: var(--color-fundo);
+    border: 1px solid var(--color-borda);
+    border-radius: 0.5rem;
+    box-shadow: 0 18px 40px -18px oklch(0.25 0.045 143 / 0.45);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-tinta-suave);
+  }
+  .etiqueta__nome {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--color-tinta);
+  }
+  .etiqueta__hoje {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--color-borda);
+    color: var(--color-tinta);
+    font-weight: 500;
+  }
+  @media (max-width: 639px) {
+    .hero-foto {
+      max-width: 22rem;
+    }
+    .etiqueta {
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  import { agoraSP } from "../lib/horarios";
+
+  type H = { dia: number; abre: string; fecha: string };
+  const el = document.querySelector<HTMLElement>("[data-etiqueta]");
+  const alvo = el?.querySelector<HTMLElement>("[data-hoje]");
+  if (el && alvo) {
+    const horarios: H[] = JSON.parse(el.dataset.etiqueta ?? "[]");
+    const min = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+    const fmt = (t: string) => t.replace(/^0/, "").replace(":00", "h").replace(":", "h");
+    const NOMES = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+    const { dia, minutos } = agoraSP();
+    const hoje = horarios.find((h) => h.dia === dia);
+    if (hoje && minutos >= min(hoje.abre) && minutos < min(hoje.fecha)) {
+      alvo.textContent = `Aberto agora · até ${fmt(hoje.fecha)}`;
+    } else {
+      for (let i = hoje && minutos < min(hoje.abre) ? 0 : 1; i <= 7; i++) {
+        const d = (dia + i) % 7;
+        const prox = horarios.find((h) => h.dia === d);
+        if (prox) {
+          const quando = i === 0 ? "hoje" : i === 1 ? "amanhã" : NOMES[d];
+          alvo.textContent = `Fechado agora · abre ${quando} às ${fmt(prox.abre)}`;
+          break;
+        }
+      }
+    }
+  }
+</script>

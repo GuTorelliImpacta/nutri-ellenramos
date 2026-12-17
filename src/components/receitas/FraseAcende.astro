@@ -1,0 +1,56 @@
+---
+/**
+ * Receita 06: frase que acende palavra por palavra no ritmo do scroll (nível 2, só CSS).
+ * Cada palavra usa a view-timeline do parágrafo com um intervalo próprio (--p, de 0 a 1).
+ * Sem suporte, sem JS ou com reduced motion: texto inteiro aceso.
+ * Uma por página: o manifesto, a frase do "sobre".
+ */
+interface Props {
+  texto: string;
+  tag?: "p" | "h2" | "blockquote";
+}
+
+const { texto, tag: Tag = "p" } = Astro.props;
+const palavras = texto.split(/\s+/).filter(Boolean);
+const total = Math.max(palavras.length - 1, 1);
+---
+
+<Tag class="frase-acende">
+  {
+    palavras.map((palavra, i) => (
+      <>
+        <span class="frase-acende__palavra" style={`--p:${(i / total).toFixed(3)}`}>
+          {palavra}
+        </span>{" "}
+      </>
+    ))
+  }
+</Tag>
+
+<style>
+  .frase-acende {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw + 0.75rem, 3.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+    view-timeline-name: --frase-acende;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .frase-acende__palavra {
+        animation: frase-acende linear both;
+        animation-timeline: --frase-acende;
+        animation-range: cover calc(25% + var(--p) * 30%) cover calc(30% + var(--p) * 30%);
+      }
+    }
+  }
+  @keyframes frase-acende {
+    from {
+      opacity: 0.18;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+/** Quem atende: o monograma do logo em escala grande, o texto curto e o Instagram. */
+import { Image } from "astro:assets";
+import monograma from "../assets/monograma-er.png";
+import { site } from "../content/site";
+import { home } from "../content/home";
+---
+
+<section id="ellen" class="ellen" aria-labelledby="titulo-ellen">
+  <Image src={monograma} alt="" width={260} height={281} class="ellen__mono" />
+  <div class="ellen__texto">
+    <h2 id="titulo-ellen">{home.ellen.titulo}</h2>
+    <p>{home.ellen.texto}</p>
+    {
+      site.instagram && (
+        <a class="link-secundario" href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener">
+          {home.ellen.instagramRotulo}
+        </a>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .ellen {
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 4vw, 3rem);
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    border-top: 1px solid var(--color-borda);
+  }
+  .ellen__mono {
+    width: clamp(7rem, 18vw, 13rem);
+    height: auto;
+  }
+  h2 {
+    font-size: clamp(1.875rem, 3vw + 1rem, 3rem);
+  }
+  .ellen__texto p {
+    margin-top: 1rem;
+    max-width: 36rem;
+    color: var(--color-tinta-suave);
+  }
+  .link-secundario {
+    color: var(--color-acao);
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    .ellen {
+      grid-template-columns: auto 1fr;
+      gap: 4rem;
+    }
+  }
+</style>

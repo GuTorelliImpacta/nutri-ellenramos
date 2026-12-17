@@ -65,7 +65,7 @@ Captura das referências não rodou: a rede deste ambiente só permite hosts lib
 - **Núcleo:** nutricionista de consultório no Tremembé que monta o plano alimentar a partir da rotina e da comida de cada pessoa, com sábado de manhã na agenda.
 - **Hierarquia:** o quê e onde (hero) → quando e como chegar → como é a consulta → quem atende → agendar.
 - **Perguntas do cliente:** (1) É nutricionista perto de mim? (2) Que dias e horários? (3) Atende sábado? (4) Como chego? (5) Como é a primeira consulta? (6) O que levar? (7) Quem é a Ellen? (8) Como marco?
-- **Ideia criativa central: "folha de herbário".** O site é tratado como uma folha de caderno de campo: papel de sálvia, tinta verde-floresta do monograma, a foto como espécime em arco com a etiqueta de identificação (nome, profissão, bairro, horário de hoje). Conecta o verde do logo, o Horto Florestal ao lado do consultório e a ideia de cuidado individual, catalogado com atenção.
+- **Ideia criativa central: "folha de herbário".** O site é tratado como uma folha de caderno de campo: papel de sálvia, tinta verde-floresta do monograma, a foto quadrada como espécime com a etiqueta de identificação (nome, profissão, bairro, horário de hoje). Conecta o verde do logo, o Horto Florestal ao lado do consultório e a ideia de cuidado individual, catalogado com atenção.
 - **Mapa de repetição:** endereço e telefone em "Horários e endereço" e no rodapé; horário de hoje na etiqueta (resumo) e na tabela (canônico); ação principal no hero e no agendamento (+ header no desktop, barra no celular).
 - **Provisório a trocar:** passos da primeira consulta e "o que levar" (§2).
 
@@ -76,7 +76,7 @@ Captura das referências não rodou: a rede deste ambiente só permite hosts lib
 
 | Seção | Ideia única | Imagem / composição | Telas | Movimento |
 |---|---|---|---|---|
-| hero | nutricionista no Tremembé, sábado incluso | retrato em arco + etiqueta de herbário | 1 | entrada do hero (01) |
+| hero | nutricionista no Tremembé, sábado incluso | retrato quadrado + etiqueta de herbário | 1 | entrada do hero (01) |
 | horarios | quando e onde | tabela da semana com hoje marcado + mapa sticky no desktop | 1–1,5 | — |
 | consulta | o "por que" e como é a primeira consulta | faixa em degradê do logo com frase + passos | 2 | **assinatura** frase que acende (06) |
 | ellen | quem atende | monograma grande | 0,5 | — |
@@ -92,13 +92,13 @@ Captura das referências não rodou: a rede deste ambiente só permite hosts lib
 ## 9. Direção visual
 - **Modo:** Persuadir. Ponto de partida: novo.
 - **Sete candidatos:** (1) folha de herbário com etiqueta de espécime; (2) caderno de receitas escrito à mão; (3) placa de preço de feira livre do bairro; (4) receituário/prontuário de consultório; (5) sinalização de trilha do Horto Florestal; (6) embalagem de chá a granel com rótulo; (7) cardápio de bistrô de bairro.
-- **Três direções:** A) Herbário (papel sálvia, retrato em arco, etiqueta); B) Trilha do Horto (placas de madeira, setas, mapa como protagonista); C) Caderno de receitas (manuscrito, pautas).
+- **Três direções:** A) Herbário (papel sálvia, retrato quadrado, etiqueta); B) Trilha do Horto (placas de madeira, setas, mapa como protagonista); C) Caderno de receitas (manuscrito, pautas).
 - **Sorteio:** `random.randint(1,3)` → 2 (Trilha do Horto). Comparação com a sorteada: A (Herbário) vence nos dois critérios: identificação do público (veste o monograma, o verde do logo e a foto real da Ellen; a trilha fala do bairro, não dela) e clareza do negócio (centra na consulta; a trilha centra no caminho). Pela regra, A lidera. Da B, a líder herdou a disciplina de dar ao endereço um momento tipográfico e o mapa grande já na tela 2. C arrisca infantilizar e fica de fora.
 - **Calibração:** não é creme + serifa de alto contraste + terracota (papel é sálvia, serifa é de baixo contraste, sem terracota); não é editorial de jornal; não é neobrutalista.
-- **8 eixos:** (1) layout: comunitário local + premium silencioso, hero em duas colunas com mídia em arco; (2) tipografia: Young Serif 400 em títulos com tracking -0,025em, Figtree 400/500/600 no corpo; (3) forma: arco no topo da foto (eco do traço curvo do ER), botões em pílula, cartões 20 px; (4) imagem: cor natural, retrato recortado em arco, sem filtro; (5) cor: Contida no papel + uma região Encharcada (faixa da frase em degradê do logo e rodapé floresta); (6) ritmo: hero calmo → tabela densa → faixa escura respirada → passos → bloco curto → formulário; (7) movimento: nível 1, ver §10; (8) voz: clara, direta, segunda pessoa, sem promessa de resultado.
+- **8 eixos:** (1) layout: comunitário local + premium silencioso, hero em duas colunas com foto quadrada; (2) tipografia: Young Serif 400 em títulos com tracking -0,025em, Figtree 400/500/600 no corpo; (3) forma: foto quadrada com cantos de 20 px (pedido do cliente), botões em pílula, cartões 20 px; (4) imagem: cor natural, retrato quadrado, sem filtro; (5) cor: Contida no papel + uma região Encharcada (faixa da frase em degradê do logo e rodapé floresta); (6) ritmo: hero calmo → tabela densa → faixa escura respirada → passos → bloco curto → formulário; (7) movimento: nível 1, ver §10; (8) voz: clara, direta, segunda pessoa, sem promessa de resultado.
 - **Tokens:** ver `DESIGN.md`.
 - **Clichês evitados:** azul-claro, estetoscópio, frutas de banco de imagem, "transforme seu corpo", antes/depois, faixa de números.
-- **Teste da troca:** com outro nome, o monograma, o arco e a etiqueta com o horário do Tremembé deixam de servir. **Teste da memória:** "a nutricionista do Tremembé com a foto em arco e a etiqueta verde dizendo se está aberto agora".
+- **Teste da troca:** com outro nome, o monograma, a foto com a etiqueta com o horário do Tremembé deixam de servir. **Teste da memória:** "a nutricionista do Tremembé com a foto quadrada e a etiqueta verde dizendo se está aberto agora".
 
 ## 10. Movimento
 - **Nível 1.** Fatores: nicho saúde (1–2); marca serena e acolhedora (1); mídia: uma foto só (desce); público no celular via Instagram (desce); cliente não pediu impacto (neutro); site real, não prospecção (neutro).

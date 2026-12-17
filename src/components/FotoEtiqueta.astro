@@ -1,6 +1,6 @@
 ---
 /**
- * Foto do hero como folha de herbário: retrato em arco e uma etiqueta de espécime
+ * Foto do hero como folha de herbário: retrato quadrado e uma etiqueta de espécime
  * com nome, registro, bairro e o horário de hoje (calculado no fuso de São Paulo).
  * Sem JS a etiqueta mostra a semana resumida; nada fica escondido.
  */
@@ -16,7 +16,7 @@ const horarios = JSON.stringify(site.horarios);
 ---
 
 <figure class="hero-foto">
-  <div class="hero-foto__arco">
+  <div class="hero-foto__quadro">
     <Picture
       src={foto}
       alt={alt}
@@ -43,17 +43,17 @@ const horarios = JSON.stringify(site.horarios);
     justify-self: center;
     width: 100%;
   }
-  .hero-foto__arco {
+  .hero-foto__quadro {
     overflow: hidden;
-    border-radius: var(--radius-arco);
-    aspect-ratio: 789 / 1100;
+    border-radius: var(--radius-cartao);
+    aspect-ratio: 1 / 1;
     background: linear-gradient(90deg, var(--color-salvia-clara), var(--color-floresta));
   }
-  .hero-foto__arco :global(img) {
+  .hero-foto__quadro :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 20%;
+    object-position: 50% 18%;
   }
   .etiqueta {
     position: absolute;

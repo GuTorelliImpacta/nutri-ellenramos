@@ -32,7 +32,6 @@
   --text-display--letter-spacing: -0.025em;
 
   --radius-cartao: 1.25rem;
-  --radius-arco: 999px 999px 1.25rem 1.25rem;
 }
 
 @layer base {

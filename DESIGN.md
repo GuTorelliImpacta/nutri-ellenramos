@@ -1,6 +1,6 @@
 # DESIGN: Ellen Ramos
 
-Ideia: **folha de herbário**. Papel de sálvia, tinta verde-floresta do monograma ER, retrato como espécime em arco com etiqueta de identificação.
+Ideia: **folha de herbário**. Papel de sálvia, tinta verde-floresta do monograma ER, retrato quadrado como espécime com etiqueta de identificação.
 
 ## Cores (por papel, `src/styles/global.css`)
 | Papel | OKLCH | Aproximado |
@@ -25,7 +25,7 @@ Estratégia: **Contida** no papel (neutros tingidos de sálvia + verde de ação
 - Fontes self-hosted (pacotes @fontsource via Fonts API local), `font-display: swap`, fallback ajustado.
 
 ## Forma, espaço, profundidade
-- Foto em **arco** (`border-radius: 999px 999px 20px 20px`), eco do traço curvo do monograma.
+- Foto **quadrada** (1:1) com cantos de 20 px (`--radius-cartao`), a pedido do cliente (antes era em arco).
 - Botões em **pílula**, 44 px de altura mínima; secundário com contorno interno.
 - Cartões com raio 20 px (`--radius-cartao`); etiqueta com raio 8 px, borda 1 px e sombra `0 18px 40px -18px` verde.
 - Seções com `clamp(4rem, 10vw, 7rem)` de respiro vertical; largura máxima 80rem.
@@ -40,7 +40,7 @@ Estratégia: **Contida** no papel (neutros tingidos de sálvia + verde de ação
 
 ## Componentes
 - `Header`: monograma + nome + profissão; nav com 3 âncoras + "Agendar consulta".
-- `FotoEtiqueta`: retrato em arco + etiqueta (nome, CRN quando houver, bairro, "aberto agora / abre às").
+- `FotoEtiqueta`: retrato quadrado + etiqueta (nome, CRN quando houver, bairro, "aberto agora / abre às").
 - `Horarios`: tabela da semana (hoje em destaque), endereço como momento tipográfico linkado ao Maps, telefone, mapa incorporado sticky no desktop.
 - `Consulta`: faixa da frase + passos numerados (a ordem informa) + "O que levar".
 - `Ellen`: monograma grande + texto + link do Instagram.

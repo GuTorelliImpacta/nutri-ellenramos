@@ -36,3 +36,5 @@ O `dist/` roda em qualquer hospedagem estática (Vercel, Netlify, Cloudflare Pag
 - `docs/spec/ellen-ramos.md`: spec completa, fatos, pendências `[CONFIRMAR]` e fotos necessárias.
 - `PRODUCT.md`: público, oferta, tom e o que nunca fazer.
 - `DESIGN.md`: sistema visual e de movimento.
+
+Publicado na Vercel (projeto `nutri-ellenramos`). Os headers de segurança e as URLs limpas estão em `vercel.json`.
